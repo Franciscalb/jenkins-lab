@@ -68,8 +68,8 @@ pipeline {
         }
         always {
             logParser(
-                parsingRulesPath: '/var/jenkins_home/regles-logs.txt',
-                useProjectRule: false,
+                projectRulePath: 'regles-logs.txt', // Remplace par le nom exact de ton fichier sur GitHub
+                useProjectRule: true,
                 failBuildOnError: false,
                 unstableOnWarning: false
             )
