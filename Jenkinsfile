@@ -33,13 +33,15 @@ pipeline {
             }
         }
 
-        stage('Test') {
+                stage('Test') {
             when {
                 expression { return params.RUN_TESTS == true }
             }
             steps {
                 sh """
                     printf "\\033[34m[INFO]\\033[0m Exécution des vérifications sur ${params.ENV_CIBLE}...\\n"
+                    printf "\\033[33m[WARNING]\\033[0m Attention : test de lenteur détecté sur ${params.ENV_CIBLE}.\\n"
+                    printf "\\033[31m[ERROR]\\033[0m Simulation d'une erreur dans les logs pour test.\\n"
                     printf "\\033[32m[OK]\\033[0m Tests validés avec succès.\\n"
                 """
             }
