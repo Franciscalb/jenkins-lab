@@ -28,7 +28,7 @@ pipeline {
         stage('Récupération') {
             steps {
                 sh """
-                    echo -e "\\033[34m[INFO]\\033[0m Récupération du code pour ${APP_NAME} (cible : ${params.ENV_CIBLE})"
+                    printf "\\033[34m[INFO]\\033[0m Récupération du code pour ${APP_NAME} (cible : ${params.ENV_CIBLE})\\n"
                 """
             }
         }
@@ -39,8 +39,8 @@ pipeline {
             }
             steps {
                 sh """
-                    echo -e "\\033[34m[INFO]\\033[0m Exécution des vérifications sur ${params.ENV_CIBLE}..."
-                    echo -e "\\033[32m[OK]\\033[0m Tests validés avec succès."
+                    printf "\\033[34m[INFO]\\033[0m Exécution des vérifications sur ${params.ENV_CIBLE}...\\n"
+                    printf "\\033[32m[OK]\\033[0m Tests validés avec succès.\\n"
                 """
             }
         }
@@ -48,8 +48,8 @@ pipeline {
         stage('Déploiement') {
             steps {
                 sh """
-                    echo -e "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} vers ${params.ENV_CIBLE}..."
-                    echo -e "\\033[32m[SUCCÈS]\\033[0m Application déployée sur ${params.ENV_CIBLE} !"
+                    printf "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} vers ${params.ENV_CIBLE}...\\n"
+                    printf "\\033[32m[SUCCÈS]\\033[0m Application déployée sur ${params.ENV_CIBLE} !\\n"
                 """
             }
         }
@@ -58,13 +58,21 @@ pipeline {
     post {
         success {
             sh """
-                echo -e "\\033[32m[BILAN]\\033[0m Pipeline #${BUILD_NUMBER} terminé avec succès sur ${params.ENV_CIBLE}."
+                printf "\\033[32m[BILAN]\\033[0m Pipeline #${BUILD_NUMBER} terminé avec succès sur ${params.ENV_CIBLE}.\\n"
             """
         }
         failure {
             sh """
-                echo -e "\\033[31m[ALERTE]\\033[0m Échec du pipeline #${BUILD_NUMBER} sur ${params.ENV_CIBLE} ! Vérifier les logs."
+                printf "\\033[31m[ALERTE]\\033[0m Échec du pipeline #${BUILD_NUMBER} sur ${params.ENV_CIBLE} ! Vérifier les logs.\\n"
             """
+        }
+        always {
+            logParser(
+                parsingRulesPath: '/var/jenkins_home/regles-logs.txt',
+                useProjectRule: false,
+                failBuildOnError: false,
+                unstableOnWarning: false
+            )
         }
     }
 }
