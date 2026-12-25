@@ -1,8 +1,12 @@
-# Syntaxe : <couleur> /<motif>/
-ok /terminé : SUCCÈS/
-ok /Finished: SUCCESS/
+# Succès (vert)
+ok /\[OK\]|\[SUCCÈS\]|\[BILAN\]/
 
-error /(?i)error|erreur|échec|failed|alerte/
-error /https?:\/\/\S+/
+# Infos et URL (bleu, au lieu de les compter comme erreurs)
+info /\[INFO\]/
+info /https?:\/\/\S+/
 
+# Avertissements (jaune/orange)
 warning /(?i)warning|warn|attention/
+
+# Vraies erreurs (rouge)
+error /(?i)error|erreur|échec|failed|alerte/
