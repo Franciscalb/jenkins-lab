@@ -19,6 +19,10 @@ pipeline {
             description: 'Lancer la phase de tests ?'
         )
     }
+    triggers {
+    // Vérifie GitHub toutes les 2 minutes (syntaxe cron Jenkins)
+    pollSCM('H/2 * * * *')
+}
 
     environment {
         APP_NAME = 'mon-super-service'
