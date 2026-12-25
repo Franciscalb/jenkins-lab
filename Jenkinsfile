@@ -1,10 +1,23 @@
 pipeline {
     agent any
 
-    // 1. Paramètres saisis par l'utilisateur au lancement
+    // Active les couleurs ANSI dans la Console Output (nécessite le plugin AnsiColor)
+    options {
+        ansiColor('xterm')
+    }
+
+    // Paramètres saisis au lancement (Build with Parameters)
     parameters {
-        choice(name: 'ENV_CIBLE', choices: ['dev', 'staging', 'prod'], description: 'Environnement de déploiement')
-        booleanParam(name: 'RUN_TESTS', defaultValue: true, description: 'Lancer la phase de tests ?')
+        choice(
+            name: 'ENV_CIBLE',
+            choices: ['dev', 'staging', 'prod'],
+            description: 'Environnement cible pour le déploiement'
+        )
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: 'Lancer la phase de tests ?'
+        )
     }
 
     environment {
@@ -14,34 +27,44 @@ pipeline {
     stages {
         stage('Récupération') {
             steps {
-                echo "Code récupéré pour ${env.APP_NAME} (cible : ${params.ENV_CIBLE})"
+                sh """
+                    echo -e "\\033[34m[INFO]\\033[0m Récupération du code pour ${APP_NAME} (cible : ${params.ENV_CIBLE})"
+                """
             }
         }
 
         stage('Test') {
-            // 2. Condition : ne s'exécute que si la case RUN_TESTS est cochée
             when {
                 expression { return params.RUN_TESTS == true }
             }
             steps {
-                echo 'Exécution des tests...'
-                sh 'echo "Tests OK pour ${ENV_CIBLE}"'
+                sh """
+                    echo -e "\\033[34m[INFO]\\033[0m Exécution des vérifications sur ${params.ENV_CIBLE}..."
+                    echo -e "\\033[32m[OK]\\033[0m Tests validés avec succès."
+                """
             }
         }
 
         stage('Déploiement') {
             steps {
-                echo "Déploiement de ${env.APP_NAME} vers ${params.ENV_CIBLE} réussi !"
+                sh """
+                    echo -e "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} vers ${params.ENV_CIBLE}..."
+                    echo -e "\\033[32m[SUCCÈS]\\033[0m Application déployée sur ${params.ENV_CIBLE} !"
+                """
             }
         }
     }
 
     post {
         success {
-            echo "SUCCÈS sur ${params.ENV_CIBLE} (build #${env.BUILD_NUMBER})."
+            sh """
+                echo -e "\\033[32m[BILAN]\\033[0m Pipeline #${BUILD_NUMBER} terminé avec succès sur ${params.ENV_CIBLE}."
+            """
         }
         failure {
-            echo "ALERTE : échec sur ${params.ENV_CIBLE} !"
+            sh """
+                echo -e "\\033[31m[ALERTE]\\033[0m Échec du pipeline #${BUILD_NUMBER} sur ${params.ENV_CIBLE} ! Vérifier les logs."
+            """
         }
     }
 }
