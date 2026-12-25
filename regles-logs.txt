@@ -1,0 +1,8 @@
+# Syntaxe : <couleur> /<motif>/
+ok /terminé : SUCCÈS/
+ok /Finished: SUCCESS/
+
+error /(?i)error|erreur|échec|failed|alerte/
+error /https?:\/\/\S+/
+
+warning /(?i)warning|warn|attention/
