@@ -24,8 +24,9 @@ pipeline {
     pollSCM('H/2 * * * *')
 }
 
-    environment {
+        environment {
         APP_NAME = 'mon-super-service'
+        DOCKER_IMAGE = "lfrancisca/mon-app:${BUILD_NUMBER}"
     }
 
     stages {
@@ -51,36 +52,32 @@ pipeline {
             }
         }
 
-                stage('Déploiement') {
+                        stage('Build & Push Docker') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh """
+                        printf "\\033[34m[INFO]\\033[0m Construction de l'image ${DOCKER_IMAGE}...\\n"
+                        docker build -t ${DOCKER_IMAGE} -t lfrancisca/mon-app:latest ./app
+                        echo "\$DOCKER_PASS" | docker login -u "\$DOCKER_USER" --password-stdin
+                        docker push ${DOCKER_IMAGE}
+                        docker push lfrancisca/mon-app:latest
+                    """
+                }
+            }
+        }
+
+        stage('Déploiement') {
             steps {
                 sh """
-                    printf "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} sur Kubernetes (cible : ${params.ENV_CIBLE})...\\n"
+                    printf "\\033[34m[INFO]\\033[0m Déploiement sur Kubernetes...\\n"
                     kubectl apply -f k8s/app-demo.yaml
+                    kubectl rollout restart deployment/jenkins-demo-app
                     kubectl rollout status deployment/jenkins-demo-app --timeout=60s
-                    printf "\\033[32m[SUCCÈS]\\033[0m Application déployée sur Kubernetes !\\n"
+                    printf "\\033[32m[SUCCÈS]\\033[0m Nouvelle version déployée !\\n"
                 """
             }
         }
-    }
-
-    post {
-        success {
-            sh """
-                printf "\\033[32m[BILAN]\\033[0m Pipeline #${BUILD_NUMBER} terminé avec succès sur ${params.ENV_CIBLE}.\\n"
-            """
-        }
-        failure {
-            sh """
-                printf "\\033[31m[ALERTE]\\033[0m Échec du pipeline #${BUILD_NUMBER} sur ${params.ENV_CIBLE} ! Vérifier les logs.\\n"
-            """
-        }
-        always {
-            logParser(
-                projectRulePath: 'regles-logs.txt', // Remplace par le nom exact de ton fichier sur GitHub
-                useProjectRule: true,
-                failBuildOnError: false,
-                unstableOnWarning: false
-            )
-        }
-    }
-}
