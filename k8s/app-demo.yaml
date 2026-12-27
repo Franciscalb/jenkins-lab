@@ -16,7 +16,8 @@ spec:
     spec:
       containers:
       - name: web
-        image: nginx:1.27
+        image: lfrancisca/mon-app:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 80
 ---
