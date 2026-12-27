@@ -1,9 +1,14 @@
 pipeline {
     agent any
 
-    // Active les couleurs ANSI dans la Console Output (nécessite le plugin AnsiColor)
+    // Active les couleurs ANSI dans la Console Output
     options {
         ansiColor('xterm')
+    }
+
+    // Déclenchement automatique toutes les 2 minutes sur GitHub
+    triggers {
+        pollSCM('H/2 * * * *')
     }
 
     // Paramètres saisis au lancement (Build with Parameters)
@@ -19,12 +24,8 @@ pipeline {
             description: 'Lancer la phase de tests ?'
         )
     }
-    triggers {
-    // Vérifie GitHub toutes les 2 minutes (syntaxe cron Jenkins)
-    pollSCM('H/2 * * * *')
-}
 
-        environment {
+    environment {
         APP_NAME = 'mon-super-service'
         DOCKER_IMAGE = "lfrancisca/mon-app:${BUILD_NUMBER}"
     }
@@ -38,21 +39,19 @@ pipeline {
             }
         }
 
-                stage('Test') {
+        stage('Test') {
             when {
                 expression { return params.RUN_TESTS == true }
             }
             steps {
                 sh """
                     printf "\\033[34m[INFO]\\033[0m Exécution des vérifications sur ${params.ENV_CIBLE}...\\n"
-                    printf "\\033[33m[WARNING]\\033[0m Attention : test de lenteur détecté sur ${params.ENV_CIBLE}.\\n"
-                    printf "\\033[31m[ERROR]\\033[0m Simulation d'une erreur dans les logs pour test.\\n"
                     printf "\\033[32m[OK]\\033[0m Tests validés avec succès.\\n"
                 """
             }
         }
 
-                        stage('Build & Push Docker') {
+        stage('Build & Push Docker') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-creds',
@@ -81,3 +80,26 @@ pipeline {
                 """
             }
         }
+    }
+
+    post {
+        success {
+            sh """
+                printf "\\033[32m[BILAN]\\033[0m Pipeline #${BUILD_NUMBER} terminé avec succès sur ${params.ENV_CIBLE}.\\n"
+            """
+        }
+        failure {
+            sh """
+                printf "\\033[31m[ALERTE]\\033[0m Échec du pipeline #${BUILD_NUMBER} sur ${params.ENV_CIBLE} ! Vérifier les logs.\\n"
+            """
+        }
+        always {
+            logParser(
+                parsingRulesPath: '/var/jenkins_home/regles-logs.txt',
+                useProjectRule: false,
+                failBuildOnError: false,
+                unstableOnWarning: false
+            )
+        }
+    }
+}
