@@ -51,11 +51,13 @@ pipeline {
             }
         }
 
-        stage('Déploiement') {
+                stage('Déploiement') {
             steps {
                 sh """
-                    printf "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} vers ${params.ENV_CIBLE}...\\n"
-                    printf "\\033[32m[SUCCÈS]\\033[0m Application déployée sur ${params.ENV_CIBLE} !\\n"
+                    printf "\\033[34m[INFO]\\033[0m Déploiement de ${APP_NAME} sur Kubernetes (cible : ${params.ENV_CIBLE})...\\n"
+                    kubectl apply -f k8s/app-demo.yaml
+                    kubectl rollout status deployment/jenkins-demo-app --timeout=60s
+                    printf "\\033[32m[SUCCÈS]\\033[0m Application déployée sur Kubernetes !\\n"
                 """
             }
         }
